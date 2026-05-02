@@ -1,0 +1,502 @@
+/* ========================================================================
+   DESIGN TOKENS & GLOBAL STYLES
+   ======================================================================== */
+:root {
+  /* --- colour palette --- */
+  --bg-primary:    #0b1120;
+  --bg-secondary:  #141c2f;
+  --bg-card:       #1a2540;
+  --bg-cell:       #243050;
+  --bg-cell-hover: #2e3d65;
+
+  --x-color:   #38bdf8;
+  --o-color:   #f472b6;
+  --win-color: #4ade80;
+  --draw-color:#facc15;
+  --text:      #f0f4f8;
+  --text-dim:  #94a3b8;
+
+  /* --- glass panel --- */
+  --glass-bg:   rgba(20, 28, 47, 0.65);
+  --glass-border:rgba(255, 255, 255, 0.08);
+  --glass-blur: 12px;
+
+  /* --- animation curves --- */
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --ease-out:    cubic-bezier(.25,.46,.45,.94);
+
+  /* --- sizing --- */
+  --cell-size: 110px;
+  --gap: 8px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+  /* subtle radial glow behind the board */
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% 45%, rgba(56,189,248,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 55%, rgba(244,114,182,.05) 0%, transparent 70%);
+}
+
+/* ========================================================================
+   CONTAINER
+   ======================================================================== */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 28px 20px 36px;
+  width: 100%;
+  max-width: 480px;
+  position: relative;
+}
+
+/* ========================================================================
+   TITLE
+   ======================================================================== */
+.app-title {
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  background: linear-gradient(135deg, var(--x-color), #a78bfa, var(--o-color));
+  background-size: 200% 200%;
+  animation: gradientShift 4s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  user-select: none;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ========================================================================
+   SCOREBOARD
+   ======================================================================== */
+.scoreboard {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.score-card {
+  flex: 1;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: transform .25s var(--ease-spring), box-shadow .25s var(--ease-out);
+}
+
+.score-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+
+.score-card--x  { border-bottom: 3px solid var(--x-color); }
+.score-card--o  { border-bottom: 3px solid var(--o-color); }
+.score-card--draw { border-bottom: 3px solid var(--draw-color); }
+
+.score-card__label {
+  font-size: .7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+}
+
+.score-card__value {
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+  transition: transform .3s var(--ease-spring);
+}
+
+.score-card__value--bump {
+  transform: scale(1.3);
+}
+
+/* ========================================================================
+   CONTROLS (AI TOGGLE + THEME TOGGLE)
+   ======================================================================== */
+.controls-row {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle input { display: none; }
+
+.toggle__track {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--bg-cell);
+  border-radius: 12px;
+  transition: background .3s var(--ease-out);
+}
+
+.toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: transform .3s var(--ease-spring);
+  will-change: transform;
+}
+
+.toggle input:checked + .toggle__track {
+  background: var(--win-color);
+}
+
+.toggle input:checked + .toggle__track::after {
+  transform: translateX(20px);
+}
+
+.toggle__label {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* ========================================================================
+   STATUS MESSAGE
+   ======================================================================== */
+.status {
+  font-size: 1.35rem;
+  font-weight: 700;
+  min-height: 32px;
+  text-align: center;
+  transition: color .3s var(--ease-out), opacity .3s var(--ease-out), transform .3s var(--ease-spring);
+}
+
+.status--x    { color: var(--x-color); }
+.status--o    { color: var(--o-color); }
+.status--win  { color: var(--win-color); }
+.status--draw { color: var(--draw-color); }
+
+/* ========================================================================
+   BOARD
+   ======================================================================== */
+.board-wrapper {
+  position: relative;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, var(--cell-size));
+  gap: var(--gap);
+  padding: var(--gap);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,.4);
+}
+
+/* ========================================================================
+   CELL
+   ======================================================================== */
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  background: var(--bg-cell);
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  transition: background-color .2s var(--ease-out), transform .15s var(--ease-spring);
+  will-change: transform;
+}
+
+.cell:hover:not(.cell--filled):not(.cell--disabled) {
+  background: var(--bg-cell-hover);
+  transform: scale(1.04);
+}
+
+.cell:active:not(.cell--filled):not(.cell--disabled) {
+  transform: scale(0.96);
+}
+
+.cell--disabled {
+  cursor: default;
+}
+
+/* Cell symbol */
+.cell__symbol {
+  font-size: 3.2rem;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: symbolAppear .35s var(--ease-spring) forwards;
+  opacity: 0;
+  transform: scale(0.3) rotate(-15deg);
+  will-change: transform, opacity;
+}
+
+@keyframes symbolAppear {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.cell__symbol--x { color: var(--x-color); }
+.cell__symbol--o { color: var(--o-color); }
+
+/* Winning cell */
+.cell--win {
+  background: rgba(74,222,128,.15);
+  animation: winPulse .6s var(--ease-spring);
+}
+
+.cell--win .cell__symbol {
+  color: var(--win-color) !important;
+  filter: drop-shadow(0 0 8px rgba(74,222,128,.6));
+}
+
+@keyframes winPulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* ========================================================================
+   WINNING LINE OVERLAY
+   ======================================================================== */
+.win-line {
+  position: absolute;
+  background: var(--win-color);
+  border-radius: 6px;
+  opacity: 0;
+  z-index: 10;
+  pointer-events: none;
+  animation: lineAppear .5s .15s var(--ease-out) forwards;
+  box-shadow: 0 0 18px rgba(74,222,128,.5), 0 0 40px rgba(74,222,128,.2);
+  will-change: transform, opacity;
+}
+
+@keyframes lineAppear {
+  0%   { opacity: 0; transform: scaleX(0); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+
+/* Rows */
+.win-line--row-0 {
+  top: calc(var(--gap) + var(--cell-size)/2 - 3px);
+  left: var(--gap);
+  width: calc(3 * var(--cell-size) + 2 * var(--gap));
+  height: 6px;
+  transform-origin: left center;
+}
+.win-line--row-1 {
+  top: calc(var(--gap) + var(--cell-size) + var(--gap) + var(--cell-size)/2 - 3px);
+  left: var(--gap);
+  width: calc(3 * var(--cell-size) + 2 * var(--gap));
+  height: 6px;
+  transform-origin: left center;
+}
+.win-line--row-2 {
+  top: calc(var(--gap) + 2*var(--cell-size) + 2*var(--gap) + var(--cell-size)/2 - 3px);
+  left: var(--gap);
+  width: calc(3 * var(--cell-size) + 2 * var(--gap));
+  height: 6px;
+  transform-origin: left center;
+}
+
+/* Columns */
+.win-line--col-0 {
+  left: calc(var(--gap) + var(--cell-size)/2 - 3px);
+  top: var(--gap);
+  height: calc(3 * var(--cell-size) + 2 * var(--gap));
+  width: 6px;
+  transform-origin: center top;
+  animation-name: lineAppearVertical;
+}
+.win-line--col-1 {
+  left: calc(var(--gap) + var(--cell-size) + var(--gap) + var(--cell-size)/2 - 3px);
+  top: var(--gap);
+  height: calc(3 * var(--cell-size) + 2 * var(--gap));
+  width: 6px;
+  transform-origin: center top;
+  animation-name: lineAppearVertical;
+}
+.win-line--col-2 {
+  left: calc(var(--gap) + 2*var(--cell-size) + 2*var(--gap) + var(--cell-size)/2 - 3px);
+  top: var(--gap);
+  height: calc(3 * var(--cell-size) + 2 * var(--gap));
+  width: 6px;
+  transform-origin: center top;
+  animation-name: lineAppearVertical;
+}
+
+@keyframes lineAppearVertical {
+  0%   { opacity: 0; transform: scaleY(0); }
+  100% { opacity: 1; transform: scaleY(1); }
+}
+
+/* Diagonals */
+.win-line--diag-main {
+  top: var(--gap);
+  left: var(--gap);
+  width: calc((3*var(--cell-size) + 2*var(--gap)) * 1.414);
+  height: 6px;
+  transform-origin: left center;
+  animation-name: lineAppearDiag;
+  /* rotate 45deg from top-left corner */
+  --diag-rotate: 45deg;
+}
+.win-line--diag-anti {
+  bottom: var(--gap);
+  left: var(--gap);
+  width: calc((3*var(--cell-size) + 2*var(--gap)) * 1.414);
+  height: 6px;
+  transform-origin: left center;
+  animation-name: lineAppearDiag;
+  --diag-rotate: -45deg;
+}
+
+@keyframes lineAppearDiag {
+  0%   { opacity: 0; transform: rotate(var(--diag-rotate)) scaleX(0); }
+  100% { opacity: 1; transform: rotate(var(--diag-rotate)) scaleX(1); }
+}
+
+/* ========================================================================
+   RESET BUTTON
+   ======================================================================== */
+.reset-btn {
+  margin-top: 6px;
+  padding: 12px 32px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform .25s var(--ease-spring), box-shadow .25s var(--ease-out), background .2s var(--ease-out);
+  will-change: transform;
+}
+
+.reset-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  background: rgba(30,40,65,.8);
+}
+
+.reset-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+/* ========================================================================
+   RESPONSIVE
+   ======================================================================== */
+@media (max-width: 440px) {
+  :root {
+    --cell-size: 85px;
+  }
+  .app-title {
+    font-size: 2rem;
+    letter-spacing: 2px;
+  }
+  .cell__symbol {
+    font-size: 2.6rem;
+  }
+}
+
+/* ========================================================================
+   THEME TOGGLE ICON BUTTON
+   ======================================================================== */
+.theme-btn {
+  background: var(--bg-cell);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: transform .2s var(--ease-spring), background .2s var(--ease-out);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.theme-btn:hover {
+  transform: scale(1.1);
+  background: var(--bg-cell-hover);
+}
+
+/* ========================================================================
+   LIGHT THEME
+   ======================================================================== */
+.light {
+  --bg-primary:    #f0f4f8;
+  --bg-secondary:  #e2e8f0;
+  --bg-card:       #ffffff;
+  --bg-cell:       #e2e8f0;
+  --bg-cell-hover: #cbd5e1;
+
+  --text:     #1e293b;
+  --text-dim: #64748b;
+
+  --glass-bg:    rgba(255,255,255,.65);
+  --glass-border:rgba(0,0,0,.08);
+}
+
+.light body, body.light {
+  background: var(--bg-primary);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% 45%, rgba(56,189,248,.08) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 40% at 50% 55%, rgba(244,114,182,.06) 0%, transparent 70%);
+}
